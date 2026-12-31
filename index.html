@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0B3A63">
+<title>Mis METAR</title>
+<style>
+body{margin:0;background:#0B3A63;color:#fff;font-family:Consolas,"Roboto Mono",monospace;padding:8px 6px 40px}
+header,form{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+header h1{flex:1;font-size:20px;margin:0}
+button{font:inherit;border:0;border-radius:18px;background:#353c45;color:#fff;min-height:40px;padding:0 14px}
+input{font:inherit;font-size:18px;border:0;border-radius:20px;padding:0 14px;height:40px;min-width:0;flex:1}
+.card{background:#202428;border-radius:20px;padding:10px 12px;margin-bottom:8px}
+.card h2{font-size:14px;margin:0 0 4px;color:#b9c2cc;font-weight:normal}
+.tk{background:none;border-radius:6px;padding:0 3px;min-height:32px;font-size:18px;font-weight:bold}
+.warn{color:#ffe08a}.speci{border:2px solid #ff6b6b}
+#tip{position:absolute;display:none;width:230px;box-sizing:border-box;padding:10px 12px;background:#fff;color:#14202b;border-radius:16px;box-shadow:0 8px 24px #0008;font:15px/1.35 system-ui,sans-serif;z-index:9}
+dialog{width:100%;max-width:100%;height:100%;max-height:100%;margin:0;padding:8px 6px;box-sizing:border-box;border:0;background:#0B3A63;color:#fff}
+a{color:#9fd0ff}p{font-size:14px;line-height:1.4}
+@media (orientation:landscape){.tk{font-size:17px}}
+dialog{background:repeating-radial-gradient(circle at 50% 230px,transparent 0 54px,#2ee0c226 55px 56px),linear-gradient(#2ee0c214 1px,transparent 1px) 0 0/100% 56px,#062536}
+.view{background:#04202fd9;border:1px solid #2ee0c255;border-radius:20px;padding:8px;margin-bottom:8px;text-align:center}
+.view svg{width:100%;max-width:380px;height:auto;display:block;margin:auto;font-family:inherit}
+.view p{margin:6px}
+.sweep{transform-origin:150px 150px;animation:sweep 6s linear infinite}
+@keyframes sweep{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.sweep{animation:none}}
+.more{font-size:14px;min-height:32px;margin-top:4px}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;background:#031018}
+body,dialog{background:#031018}
+.card,.view{background:#0a1a22e6;border:1px solid #39ff8855;border-radius:14px}
+.card.speci{border:2px solid #ff6b6b}
+header h1{color:#39ff88;letter-spacing:2px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
+.tile{background:#0a1a22f2;border:1px solid #39ff8855;border-radius:12px;padding:6px;text-align:center}
+.tile small{display:block;color:#7fd9a8;font-size:11px}.tile b{font-size:17px}
+.cloud{animation:drift 7s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translateX(-7px)}to{transform:translateX(9px)}}
+.dep{animation:dep 5s ease-in infinite}
+@keyframes dep{0%{transform:translateY(0) scale(.8);opacity:1}55%{transform:translateY(-70px) scale(.9)}100%{transform:translateY(-175px) scale(1.5);opacity:0}}
+@media (prefers-reduced-motion:reduce){.cloud,.dep{animation:none}}
+</style>
+</head>
+<body>
+<svg id="bg" viewBox="0 0 295 335" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g opacity=".8"><circle cx="148" cy="168" r="50" fill="none" stroke="#39ff8833"/><circle cx="148" cy="168" r="100" fill="none" stroke="#39ff8833"/><circle cx="148" cy="168" r="150" fill="none" stroke="#39ff8833"/><circle cx="148" cy="168" r="200" fill="none" stroke="#39ff8833"/><path d="M166.9 313.4L139.5 312.3L130.2 332.5L116.0 314.4L84.6 308.3L64.6 330.9L47.3 334.3L37.9 299.9L25.0 271.8L32.6 247.6L20.0 237.0L16.8 219.0L5.0 202.0L20.2 175.0L9.8 154.0L15.4 145.6L11.1 136.3L20.4 123.8L20.9 102.6L22.1 85.0L27.2 76.5L6.5 36.3L24.3 38.4L36.7 37.9L42.0 30.3L63.0 20.2L75.7 10.8L107.1 6.5L104.5 25.3L107.5 34.9L105.5 51.7L131.6 74.0L158.5 78.2L167.9 87.5L184.2 92.5L194.1 99.7L209.2 99.5L223.1 106.9L224.2 121.4L228.9 128.6L229.2 139.4L222.2 139.8L231.4 169.0L277.4 170.0L273.9 184.4L276.5 194.3L289.6 201.3L295.2 216.9L291.0 236.5L284.4 247.5L286.7 261.7L279.2 266.9L278.8 259.2L256.4 246.4L234.2 246.1L192.3 253.3L180.8 275.3L180.2 288.8L170.8 318.7L166.9 313.4Z" fill="#39ff880d" stroke="#39ff88" stroke-width="1.2"/><circle cx="111.6" cy="243.8" r="3" fill="#39ff88"/><text x="116.6" y="246.8" font-size="8" fill="#39ff88">SLAL</text><circle cx="86.9" cy="198.0" r="3" fill="#39ff88"/><text x="91.9" y="201.0" font-size="8" fill="#39ff88">SLCB</text><circle cx="24.5" cy="38.5" r="3" fill="#39ff88"/><text x="29.5" y="41.5" font-size="8" fill="#39ff88">SLCO</text><circle cx="38.6" cy="175.3" r="3" fill="#39ff88"/><text x="43.6" y="178.3" font-size="8" fill="#39ff88">SLLP</text><circle cx="65.3" cy="211.5" r="3" fill="#39ff88"/><text x="70.3" y="214.5" font-size="8" fill="#39ff88">SLOR</text><circle cx="287.5" cy="237.0" r="3" fill="#39ff88"/><text x="292.5" y="240.0" font-size="8" fill="#39ff88">SLPS</text><circle cx="55.2" cy="123.2" r="3" fill="#39ff88"/><text x="60.2" y="126.2" font-size="8" fill="#39ff88">SLRQ</text><circle cx="122.4" cy="301.5" r="3" fill="#39ff88"/><text x="127.4" y="304.5" font-size="8" fill="#39ff88">SLTJ</text><circle cx="117.1" cy="133.0" r="3" fill="#39ff88"/><text x="122.1" y="136.0" font-size="8" fill="#39ff88">SLTR</text><circle cx="70.6" cy="273.5" r="3" fill="#39ff88"/><text x="75.6" y="276.5" font-size="8" fill="#39ff88">SLUY</text><circle cx="159.8" cy="203.5" r="3" fill="#39ff88"/><text x="164.8" y="206.5" font-size="8" fill="#39ff88">SLVR</text><g><animateMotion dur="60s" repeatCount="indefinite" path="M20 90L280 230"/><rect x="-3" y="-3" width="6" height="6" fill="none" stroke="#7fffd4"/><path d="M0 0l12-12" stroke="#7fffd4"/><text x="13" y="-18" font-size="8" fill="#7fffd4">DEMO01</text><text x="13" y="-10" font-size="7" fill="#7fffd4">F280 420</text></g><g><animateMotion dur="75s" repeatCount="indefinite" path="M270 40L30 300"/><rect x="-3" y="-3" width="6" height="6" fill="none" stroke="#7fffd4"/><path d="M0 0l12-12" stroke="#7fffd4"/><text x="13" y="-18" font-size="8" fill="#7fffd4">DEMO02</text><text x="13" y="-10" font-size="7" fill="#7fffd4">F350 450</text></g><g><animateMotion dur="68s" repeatCount="indefinite" path="M60 320L220 20"/><rect x="-3" y="-3" width="6" height="6" fill="none" stroke="#7fffd4"/><path d="M0 0l12-12" stroke="#7fffd4"/><text x="13" y="-18" font-size="8" fill="#7fffd4">DEMO03</text><text x="13" y="-10" font-size="7" fill="#7fffd4">F190 310</text></g><text x="148" y="330" text-anchor="middle" font-size="7" fill="#7fd9a8">TRÁFICO FICTICIO · DECORATIVO</text></g></svg>
+<header><h1>Mis METAR</h1><button id="refresh" aria-label="Actualizar">↻</button><button id="open" aria-label="Buscar aeródromo">🔍</button><button id="setup" aria-label="Ajustes">⚙</button></header>
+<div id="main"></div>
+<p class="warn">Ayuda de consulta. Para operar, confirme con la fuente oficial.</p>
+<dialog id="lupa">
+<form id="search"><button type="button" id="back" aria-label="Volver">‹</button><input id="code" maxlength="4" placeholder="Código OACI (SLVR)" aria-label="Código OACI" autocapitalize="characters"><button>Buscar</button></form>
+<div id="result"></div>
+</dialog>
+<div id="tip" role="status"></div>
+<script>
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const WX={DZ:'llovizna (Drizzle)',RA:'lluvia (Rain)',SN:'nieve (Snow)',SG:'cinarra (Snow grains)',PL:'hielo granulado (Ice pellets)',GR:'granizo (Hail)',GS:'granizo pequeño (Small hail)',BR:'neblina (Mist)',FG:'niebla (Fog)',FU:'humo (Smoke)',HZ:'calima (Haze)',DU:'polvo (Dust)',SA:'arena (Sand)',VA:'ceniza volcánica (Volcanic ash)',SQ:'turbonada (Squall)',FC:'nube embudo (Funnel cloud)',TS:'tormenta (Thunderstorm)',SH:'chubascos (Showers)',FZ:'engelante (Freezing)',BC:'en bancos (Patches)',MI:'baja (Shallow)',DR:'ventisca baja (Drifting)',BL:'ventisca alta (Blowing)',PR:'parcial (Partial)',VC:'en las cercanías (Vicinity)'};
+const CLOUD={FEW:'escasas, 1–2 octas (Few)',SCT:'dispersas, 3–4 octas (Scattered)',BKN:'fragmentadas, 5–7 octas (Broken)',OVC:'cielo cubierto, 8 octas (Overcast)'};
+const WORDS={METAR:['#fff','Informe ordinario de aeródromo'],SPECI:['#fff','Informe especial (Special report)'],TAF:['#fff','Pronóstico de aeródromo (Forecast)'],COR:['#fff','Informe corregido (Correction)'],AMD:['#fff','Pronóstico enmendado (Amendment)'],AUTO:['#fff','Observación automática'],NIL:['#fff','Sin informe'],
+CAVOK:['#5aaeff','Techo y visibilidad OK (Ceiling And Visibility OK)'],NOSIG:['#d9c79a','Sin cambios importantes (No significant change)'],BECMG:['#d9c79a','Cambio gradual (Becoming)'],TEMPO:['#d9c79a','Cambios temporales (Temporary)'],PROB30:['#d9c79a','Probabilidad del 30 %'],PROB40:['#d9c79a','Probabilidad del 40 %'],NSC:['#2ee0c2','Sin nubes de importancia (No significant cloud)'],NCD:['#2ee0c2','No se detectan nubes'],SKC:['#2ee0c2','Cielo despejado (Sky clear)'],NSW:['#ce9bff','Cesa el tiempo significativo'],RMK:['#d9c79a','Observaciones adicionales (Remarks)']};
+const hhmm=s=>'día '+s.slice(0,2)+' a las '+s.slice(2,4)+':'+s.slice(4,6)+' UTC';
+function explain(t,i,rmk){
+ let m;
+ if(WORDS[t])return WORDS[t];
+ if(rmk)return ['#d9c79a','Dato de observaciones (RMK): todavía sin explicación'];
+ if(/^\d{6}Z$/.test(t))return ['#8be04e','Emitido el '+hhmm(t)];
+ if(m=t.match(/^(\d{2})(\d{2})\/(\d{2})(\d{2})$/))return ['#8be04e',`Del día ${m[1]} a las ${m[2]} UTC al día ${m[3]} a las ${m[4]} UTC`];
+ if(m=t.match(/^FM(\d{6})$/))return ['#d9c79a','Desde el '+hhmm(m[1])];
+ if(m=t.match(/^(\d{3}|VRB)P?(\d{2,3})(?:G(\d{2,3}))?(KT|MPS)$/)){const u=m[4]=='KT'?'nudos':'m/s';
+  if(m[1]=='000'&&+m[2]==0)return ['#ff8088','Viento en calma (Calm)'];
+  return ['#ff8088',(m[1]=='VRB'?'Viento de dirección variable':'Viento de '+m[1]+'°')+' a '+ +m[2]+' '+u+(m[3]?', ráfagas de '+ +m[3]+' (Gusts)':'')];}
+ if(m=t.match(/^(\d{3})V(\d{3})$/))return ['#ff8088',`Viento variable entre ${m[1]}° y ${m[2]}°`];
+ if(/^\d{4}$/.test(t)&&i>1)return ['#5aaeff',t=='9999'?'Visibilidad de 10 km o más':'Visibilidad de '+ +t+' metros'];
+ if(/^R\d{2}/.test(t))return ['#5aaeff','Alcance visual en pista (RVR)'];
+ if(m=t.match(/^(FEW|SCT|BKN|OVC)(\d{3})(CB|TCU)?$/))return ['#2ee0c2','Nubes '+CLOUD[m[1]]+' a '+m[2]*100+' ft'+(m[3]=='CB'?'. CB: cumulonimbus, nube de tormenta':m[3]?'. TCU: cúmulo en torre (Towering cumulus)':'')];
+ if(m=t.match(/^VV(\d{3})$/))return ['#2ee0c2','Visibilidad vertical '+m[1]*100+' ft'];
+ if(m=t.match(/^(M?\d{2})\/(M?\d{2})$/))return ['#ff8fd2',`Temperatura ${m[1].replace('M','−')} °C, punto de rocío ${m[2].replace('M','−')} °C (Dew point)`];
+ if(m=t.match(/^T([XN])(M?\d{2})\/(\d{2})(\d{2})Z$/))return ['#ff8fd2',`Temperatura ${m[1]=='X'?'máxima':'mínima'} ${m[2].replace('M','−')} °C, día ${m[3]} a las ${m[4]} UTC`];
+ if(m=t.match(/^([QA])(\d{4})$/))return ['#ffa04d',m[1]=='Q'?'QNH '+ +m[2]+' hPa':'Altímetro '+(m[2]/100).toFixed(2)+' inHg'];
+ if(m=t.match(/^(RE|\+|-)?((?:VC)?(?:[A-Z]{2}){1,4})$/)){const p=m[2].match(/../g);
+  if(p.every(x=>WX[x]))return ['#ce9bff',(m[1]=='+'?'Fuerte: ':m[1]=='-'?'Ligera: ':m[1]=='RE'?'Reciente: ':'')+p.map(x=>WX[x]).join(' + ')];}
+ if(i<=2&&/^[A-Z][A-Z0-9]{3}$/.test(t))return ['#ffc53d','Aeródromo '+t];
+ return ['#fff','Todavía sin explicación'];
+}
+function tokens(raw){
+ const box=document.createElement('div');let rmk=false;
+ raw.replace(/=$/,'').trim().split(/\s+/).forEach((t,i)=>{
+  const [c,help]=explain(t,i,rmk);if(t=='RMK')rmk=true;
+  const b=document.createElement('button');b.type='button';b.className='tk';b.style.color=c;b.textContent=t;b.dataset.help=help;box.append(b);
+ });
+ return box;
+}
+async function get(type,icao){
+ const key=store.get('key','');
+ if(!key)throw new Error('Falta la clave: toque ⚙');
+ const r=await fetch(`https://api.checkwx.com/v2/${type}/${icao}`,{headers:{'X-API-Key':key},cache:'no-store'});
+ if(!r.ok)throw new Error('CheckWX respondió con error '+r.status);
+ const d=(await r.json()).data||[];
+ return d.length?(typeof d[0]=='string'?d[0]:d[0].raw_text):null;
+}
+function age(raw){
+ const m=raw.match(/\b(\d{2})(\d{2})(\d{2})Z\b/);if(!m)return null;
+ const n=new Date();let t=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),+m[1],+m[2],+m[3]);
+ if(t-n>864e5)t=Date.UTC(n.getUTCFullYear(),n.getUTCMonth()-1,+m[1],+m[2],+m[3]);
+ return {min:Math.round((n-t)/6e4),off:m[3]!='00'};
+}
+function card(title,raw,error){
+ const c=document.createElement('section');c.className='card';
+ const h=document.createElement('h2');h.textContent=title;c.append(h);
+ if(!raw){const p=document.createElement('p');p.className='warn';p.textContent=error||'Sin datos publicados';c.append(p);return c}
+ const a=!/^TAF/.test(title)&&age(raw);
+ if(a){
+  const speci=/^SPECI/.test(raw);
+  if(speci)c.classList.add('speci');
+  h.textContent+=` · hace ${a.min} min`+(speci?' · SPECI':a.off?' · fuera de hora (posible SPECI)':'');
+  if(a.min>70){h.textContent+=' · ¡NO ES DE LA HORA!';h.className='warn'}
+ }
+ c.append(tokens(raw));return c;
+}
+async function load(title,type,icao){
+ try{return card(title,await get(type,icao))}catch(e){return card(title,null,e.message)}
+}
+const stations=()=>store.get('stations','SLVR SLLP SLCB').split(' ');
+const AD={"SLAL":{"n":"Alcantarí","e":10184,"ta":null,"ll":[-65.15,-19.25],"r":[["18","36",171,11811,1,0]]},"SLCB":{"n":"Jorge Wilsterman","e":8354,"ta":18000,"ll":[-66.18,-17.42],"r":[["05","23",37,8692,0,0],["14","32",132,12460,0,0]]},"SLCO":{"n":"Capitán Aníbal Arab","e":889,"ta":null,"ll":[-68.78,-11.04],"r":[["02","20",11,6562,0,0]]},"SLET":{"n":"El Trompillo","e":1371,"ta":null,"ll":[-63.17,-17.81],"r":[["16","34",144,9098,0,0]]},"SLGM":{"n":"Guayaramerín","e":456,"ta":null,"ll":[-65.38,-10.89],"r":[["16","34",151,5767,1,0]]},"SLHI":{"n":"Chimore","e":875,"ta":null,"ll":[-65.15,-16.98],"r":[["17","35",162,4801,0,0]]},"SLLP":{"n":"El Alto","e":13313,"ta":18000,"ll":[-68.19,-16.51],"r":[["10","28",92,13123,0,0],["10L","28R",98,6725,0,1]]},"SLOR":{"n":"Juan Mendoza","e":12152,"ta":null,"ll":[-67.08,-17.96],"r":[["09","27",93,6125,0,1],["18","36",182,8075,0,0]]},"SLPR":{"n":"Puerto Rico","e":597,"ta":null,"ll":[-67.55,-11.11],"r":[]},"SLPS":{"n":"Capitán Av. Salvador Ogaya G. airport","e":440,"ta":null,"ll":[-57.82,-18.98],"r":[["05","23",32,6562,0,0]]},"SLRI":{"n":"Capitán Av. Selin Zeitun Lopez","e":462,"ta":null,"ll":[-66.08,-11.01],"r":[["13","31",121,5906,1,0]]},"SLRQ":{"n":"Rurrenabaque","e":676,"ta":null,"ll":[-67.5,-14.43],"r":[["14","32",131,4921,1,0],["18","36",171,4757,1,0]]},"SLTJ":{"n":"Capitan Oriel Lea Plaza","e":6079,"ta":null,"ll":[-64.7,-21.56],"r":[["13","31",124,10007,0,0]]},"SLTR":{"n":"Teniente Av. Jorge Henrich Arauz","e":509,"ta":null,"ll":[-64.92,-14.82],"r":[["14","32",135,7874,0,0]]},"SLUY":{"n":"Joya Andina","e":11136,"ta":null,"ll":[-66.86,-20.44],"r":[["13","31",121,13123,1,0]]},"SLVR":{"n":"Viru Viru","e":1224,"ta":5000,"ll":[-63.14,-17.64],"r":[["16","34",147,11483,0,0]]}};
+const svg=(w,h,body,label)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${body}</svg>`;
+const PLANE='M0-13l3 6v7l13 8v4l-13-3v7l5 4v3l-8-2-8 2v-3l5-4v-7l-13 3v-4l13-8v-7z';
+function wind(base){
+ const w=base.match(/ (\d{3}|VRB)(\d{2,3})(?:G(\d{2,3}))?(KT|MPS)/);
+ if(!w)return null;const f=w[4]=='MPS'?1.944:1;
+ return {dir:w[1]!='VRB'&&+w[2]>0?+w[1]:null,kt:Math.round(w[2]*f),gust:w[3]?Math.round(w[3]*f):0};
+}
+function compass(icao,base){
+ const a=AD[icao],w=wind(base),ways=a?a.r:[];
+ let best=null;
+ if(w&&w.dir!==null)ways.forEach((r,i)=>{[0,1].forEach(end=>{
+  const h=(r[2]+end*180)%360,d=(w.dir-h)*Math.PI/180,head=w.kt*Math.cos(d),cross=Math.abs(w.kt*Math.sin(d));
+  const score=head+r[3]/1e6-r[5]*100;
+  if(!best||score>best.score)best={i,end,h,head,cross,score,id:r[end]};
+ })});
+ let g='';
+ for(const R of [45,90,128])g+=`<circle cx="150" cy="150" r="${R}" fill="none" stroke="#39ff8844"/>`;
+ g+='<path class="sweep" d="M150 150L150 22A128 128 0 0 1 214 39Z" fill="#39ff8826"/>';
+ for(let d=0;d<360;d+=30)g+=`<text transform="rotate(${d} 150 150)" x="150" y="15" text-anchor="middle" font-size="12" fill="#9ff5c4">${d==0?'N':d==90?'E':d==180?'S':d==270?'O':d/10}</text>`;
+ const max=Math.max(1,...ways.map(r=>r[3]));
+ ways.forEach((r,i)=>{
+  const L=100+110*r[3]/max,y=150-L/2,dx=r[0].endsWith('L')?-38:r[0].endsWith('R')?38:0,sel=best&&best.i==i;
+  const num=(id,end,yy)=>`<text ${end?`transform="rotate(180 150 ${yy})"`:''} x="150" y="${yy+4}" text-anchor="middle" font-size="11" font-weight="bold" fill="${sel&&best.end==end?'#39ff88':'#fff'}">${id}</text>`;
+  g+=`<g transform="rotate(${r[2]} 150 150) translate(${dx} 0)"><rect x="139" y="${y}" width="22" height="${L}" rx="2" fill="${r[5]?'#1f5a2e':'#111a20'}" stroke="${sel?'#39ff88':'#8aa'}"/><path d="M150 ${y+28}V${y+L-28}" stroke="#fff" stroke-dasharray="8 7"/><path d="M143 ${y+3}v7M147 ${y+3}v7M153 ${y+3}v7M157 ${y+3}v7M143 ${y+L-10}v7M147 ${y+L-10}v7M153 ${y+L-10}v7M157 ${y+L-10}v7" stroke="#fff"/>${num(r[0],0,y+L-17)}${num(r[1],1,y+17)}</g>`;
+ });
+ if(best){const r=ways[best.i],L=100+110*r[3]/max;
+  g+=`<g transform="rotate(${best.h} 150 150)"><g class="dep"><path transform="translate(150 ${150+L/2-34})" d="${PLANE}" fill="#ffc53d"/></g></g>`;}
+ if(w&&w.dir!==null)g+=`<g transform="rotate(${w.dir} 150 150)"><path d="M150 22v30" stroke="#ff8088" stroke-width="7"/><path d="M138 49h24l-12 20z" fill="#ff8088"/></g>`;
+ const text=!w?'Viento sin dato':w.dir===null?(w.kt?`Viento variable ${w.kt} kt`:'Viento en calma'):`Viento ${String(w.dir).padStart(3,'0')}° / ${w.kt} kt${w.gust?' ráfagas '+w.gust:''}`;
+ let note=!a?'Sin datos de pista (solo aeródromos de Bolivia)':best?`Favorecida: pista <b style="color:#39ff88">${best.id}</b> · de frente ${Math.round(best.head)} kt · cruzado ${Math.round(best.cross)} kt`:'No se puede estimar la pista con este viento';
+ const list=ways.map(r=>`${r[0]}/${r[1]} · ${r[3]} ft${r[5]?' (césped)':''}${r[4]?' (rumbo aprox.)':''}`).join('<br>');
+ return svg(300,300,g,text)+`<p><b style="color:#ff8088">${text}</b></p><p>${note}</p><p style="color:#9fb8c4">${list}</p>`;
+}
+function info(icao,base){
+ const a=AD[icao],w=wind(base);
+ const vis=/CAVOK| 9999 /.test(base+' ')?'10 km+':(base.match(/ (\d{4})(?= |$)/)||[])[1]?.concat(' m')||'—';
+ const c=base.match(/ (?:BKN|OVC)(\d{3})/),q=base.match(/ Q(\d{4})/),t=base.match(/ (M?\d\d)\/(M?\d\d)/);
+ const tiles=[['VIENTO',w?(w.dir===null?(w.kt?'VRB':'CALMA'):w.dir+'°')+(w.kt?' '+w.kt+'kt':''):'—'],['VISIBILIDAD',vis],['TECHO',c?c[1]*100+' ft':'Sin BKN/OVC'],['QNH',q?+q[1]+' hPa':'—'],['TEMP / ROCÍO',t?t[1].replace('M','−')+' / '+t[2].replace('M','−'):'—']];
+ if(a)tiles.push(['ELEVACIÓN',a.e+' ft'],['ALT. TRANSICIÓN',a.ta?a.ta+' ft':'sin dato'],['NIVEL TRANSICIÓN','según ATC']);
+ return '<div class="tiles">'+tiles.map(x=>`<div class="tile"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('')+'</div>';
+}
+function puff(x,y,dark,delay){
+ return `<g class="cloud" style="animation-delay:-${delay}s"><g transform="translate(${x} ${y})" fill="${dark?'#8d9aa8':'#f1f4f7'}"><circle cx="-8" cy="0" r="7"/><circle cx="2" cy="-5" r="10"/><circle cx="12" cy="1" r="7"/><rect x="-9" y="0" width="22" height="8" rx="4"/></g>${dark?`<path d="M${x+3} ${y+7}l-6 9h4l-3 8 10-11h-4l3-6z" fill="#ffd93d"/>`:''}</g>`;
+}
+function sky(icao,base){
+ const a=AD[icao],q=+((base.match(/ Q(\d{4})/)||[])[1]||1013);
+ const l=[...base.matchAll(/ (FEW|SCT|BKN|OVC)(\d{3})(CB|TCU)?/g)].map(m=>({c:m[1],ft:m[2]*100,t:m[3]||''})).sort((x,y)=>x.ft-y.ft);
+ const top=Math.max(10000,...l.map(x=>x.ft))*1.12,Y=f=>270-f/top*240;
+ let g='<rect width="320" height="300" rx="10" fill="#0d3b5c"/><rect y="272" width="320" height="28" fill="#2c3a2c"/>';
+ const step=top>25000?10000:5000;
+ for(let f=0;f<top;f+=step){
+  const msl=a?a.e+f:f,fl=a&&a.ta&&msl>a.ta?'≈FL'+String(Math.round((msl+(1013-q)*30)/500)*5).padStart(3,'0'):msl;
+  g+=`<path d="M50 ${Y(f)}H320" stroke="#ffffff22"/><text x="4" y="${Y(f)+4}" font-size="10" fill="#9ff5c4">${fl}</text>`;
+ }
+ g+='<g fill="#cfd8dc"><rect x="62" y="232" width="9" height="40"/><path d="M52 218h29l-5 15h-19z"/><rect x="50" y="214" width="33" height="4"/><rect x="65" y="202" width="2" height="12"/></g><path d="M57 221h19l-3 9h-13z" fill="#39d0ff"/><circle cx="66" cy="201" r="3" fill="#ff4d4d"/>';
+ let last=999;
+ l.forEach((c,k)=>{
+  const y=Y(c.ft),n={FEW:2,SCT:3,BKN:5,OVC:6}[c.c],ty=Math.min(y+4,last-13);last=ty;
+  for(let i=0;i<n;i++)g+=puff(100+i*(115/(n-1))+(k%2)*9,y,c.t=='CB',i+k*2);
+  g+=`<text x="316" y="${ty}" text-anchor="end" font-size="11" font-weight="bold" fill="#fff">${c.c} ${c.ft}${c.t}</text>`;
+ });
+ if(!l.length)g+=`<text x="190" y="120" text-anchor="middle" font-size="13" fill="#fff">${/CAVOK|NSC|NCD|SKC/.test(base)?'Sin nubes de importancia':'Sin capas indicadas'}</text>`;
+ return svg(320,300,g,'Torre y capas de nubes')+`<p>Izquierda: altitud MSL${a&&a.ta?' y nivel de vuelo aproximado':''} · Derecha: nubes en ft sobre el aeródromo</p>`;
+}
+function picture(icao,raw){
+ const base=raw.split(/ (?:TEMPO|BECMG|RMK|NOSIG)\b/)[0];
+ const d=document.createElement('div');
+ d.innerHTML=`${info(icao,base)}<div class="view">${compass(icao,base)}</div><div class="view">${sky(icao,base)}</div>`;
+ return d;
+}
+async function detail(icao){
+ const mine=++search;$('tip').style.display='none';
+ $('result').textContent='Buscando…';
+ const [m,t]=await Promise.all(['metar','taf'].map(k=>get(k,icao).then(v=>[v],e=>[null,e.message])));
+ if(mine!=search)return;
+ const cards=[card('METAR / SPECI '+icao,...m),card('TAF '+icao,...t)];
+ if(m[0])cards.splice(1,0,picture(icao,m[0]));
+ $('result').replaceChildren(...cards);
+}
+let search=0,turn=0;
+async function refresh(){
+ const mine=++turn;$('tip').style.display='none';
+ $('main').textContent='Actualizando…';
+ const cards=await Promise.all(stations().map(s=>load(s,'metar',s)));
+ if(mine!=turn)return;
+ cards.forEach((c,i)=>{const icao=stations()[i],m=document.createElement('button');m.className='more';m.textContent='Ver detalle ›';m.onclick=()=>{$('code').value=icao;$('lupa').showModal();detail(icao)};c.append(m)});
+ $('main').replaceChildren(...cards);
+}
+$('refresh').onclick=refresh;
+$('open').onclick=()=>$('lupa').showModal();
+$('back').onclick=()=>{$('lupa').close();$('tip').style.display='none'};
+$('search').onsubmit=async e=>{
+ e.preventDefault();const icao=$('code').value.trim().toUpperCase();
+ if(!/^[A-Z0-9]{4}$/.test(icao)){$('result').textContent='Escriba un código OACI de 4 letras.';return}
+ detail(icao);
+};
+$('setup').onclick=()=>{
+ const k=prompt('Clave de CheckWX',store.get('key',''));if(k!==null)store.set('key',k.trim());
+ const s=prompt('3 aeródromos, separados por espacios',stations().join(' '));
+ if(s){const l=s.toUpperCase().match(/\b[A-Z0-9]{4}\b/g);if(l)store.set('stations',l.slice(0,3).join(' '))}
+ refresh();
+};
+document.addEventListener('click',e=>{
+ const tip=$('tip'),b=e.target.closest('.tk');
+ if(!b){tip.style.display='none';return}
+ ($('lupa').open?$('lupa'):document.body).append(tip);
+ tip.textContent=b.dataset.help;tip.style.display='block';
+ const r=b.getBoundingClientRect(),inDialog=$('lupa').open;
+ tip.style.position=inDialog?'fixed':'absolute';
+ tip.style.left=Math.max(8,Math.min(r.left+r.width/2-115,innerWidth-238))+'px';
+ tip.style.top=r.bottom+6+(inDialog?0:scrollY)+'px';
+});
+const radar=$('bg').cloneNode(true);radar.id='bg';$('lupa').prepend(radar);
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.querySelectorAll('#bg').forEach(x=>{x.setCurrentTime(20);x.pauseAnimations()});
+refresh();
+</script>
+</body>
+</html>
